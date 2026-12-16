@@ -1,4 +1,4 @@
-package dev.xtoy.common.process;
+package dev.xtoy.common.os.process;
 
 import lombok.Getter;
 

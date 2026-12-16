@@ -1,4 +1,4 @@
-package dev.xtoy.common.crypto;
+package dev.xtoy.common.security.crypto;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

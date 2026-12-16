@@ -1,4 +1,4 @@
-package dev.xtoy.common.crypto;
+package dev.xtoy.common.security.crypto;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

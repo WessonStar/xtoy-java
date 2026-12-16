@@ -1,5 +1,9 @@
-package dev.xtoy.common.process;
+package dev.xtoy.common.os.process;
 
+import dev.xtoy.common.os.JvmOperatingSystemDetector;
+import dev.xtoy.common.os.OperatingSystem;
+import dev.xtoy.common.os.OperatingSystemDetector;
+import dev.xtoy.common.os.OperatingSystemInfo;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
@@ -8,22 +12,18 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * 进程命令执行器
- */
-@Slf4j
-public class ProcessCommandExecutor {
-    private static final String OS_NAME = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-    private static final boolean WINDOWS = OS_NAME.contains("win");
 
+@Slf4j
+public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
     /**
      * 默认执行器，适合大多数轻量命令执行场景。
      */
-    public static final ProcessCommandExecutor DEFAULT = new ProcessCommandExecutor(4);
+    public static final ProcessCommandExecutor DEFAULT = new DefaultProcessCommandExecutor(4);
 
     private final int processLogTailSize;
     private final int summaryMaxLength;
@@ -33,16 +33,31 @@ public class ProcessCommandExecutor {
     private final TimeUnit stopProcessWaitUnit;
     private final String logReaderThreadPrefix;
     private final ExecutorService logReaderExecutor;
+    private final OperatingSystemDetector operatingSystemDetector;
 
-    public ProcessCommandExecutor(int logReaderThreadCount) {
-        this(10, 240, logReaderThreadCount, "process-log-reader-",
-                2, TimeUnit.SECONDS, 3, TimeUnit.SECONDS);
+    public DefaultProcessCommandExecutor(int logReaderThreadCount) {
+        this(logReaderThreadCount, new JvmOperatingSystemDetector());
     }
 
-    public ProcessCommandExecutor(
+    public DefaultProcessCommandExecutor(int logReaderThreadCount, OperatingSystemDetector operatingSystemDetector) {
+        this(10, 240, logReaderThreadCount, "process-log-reader-",
+                2, TimeUnit.SECONDS, 3, TimeUnit.SECONDS, operatingSystemDetector);
+    }
+
+    public DefaultProcessCommandExecutor(
             int processLogTailSize, int summaryMaxLength, int logReaderThreadCount,
             String logReaderThreadPrefix, long logReaderWaitTimeout, TimeUnit logReaderWaitUnit,
             long stopProcessWaitTimeout, TimeUnit stopProcessWaitUnit) {
+        this(processLogTailSize, summaryMaxLength, logReaderThreadCount, logReaderThreadPrefix,
+                logReaderWaitTimeout, logReaderWaitUnit, stopProcessWaitTimeout, stopProcessWaitUnit,
+                new JvmOperatingSystemDetector());
+    }
+
+    public DefaultProcessCommandExecutor(
+            int processLogTailSize, int summaryMaxLength, int logReaderThreadCount,
+            String logReaderThreadPrefix, long logReaderWaitTimeout, TimeUnit logReaderWaitUnit,
+            long stopProcessWaitTimeout, TimeUnit stopProcessWaitUnit, OperatingSystemDetector operatingSystemDetector) {
+        this.operatingSystemDetector = Objects.requireNonNull(operatingSystemDetector, "operatingSystemDetector");
         this.processLogTailSize = processLogTailSize;
         this.summaryMaxLength = summaryMaxLength;
         this.logReaderWaitTimeout = logReaderWaitTimeout;
@@ -62,19 +77,21 @@ public class ProcessCommandExecutor {
     }
 
     /**
-     * 通过系统默认 shell 执行命令，并返回统一的执行结果。
+     * 在 Windows 上使用 PowerShell，在其他系统或无探测结果时使用 Bash。
      */
+    @Override
     public ProcessExecResult executeByShell(String command, long timeout, TimeUnit unit) {
         return executeInternal(() -> {
-            ProcessBuilder processBuilder = buildShellProcess(command);
+            OperatingSystem operatingSystem = operatingSystemDetector.detect()
+                    .map(OperatingSystemInfo::operatingSystem)
+                    .orElse(OperatingSystem.OTHER);
+            ProcessBuilder processBuilder = new ProcessBuilder(ShellCommandResolver.arguments(operatingSystem, command));
             processBuilder.redirectErrorStream(true);
             return processBuilder;
         }, summarizeCommand(command), timeout, unit);
     }
 
-    /**
-     * 直接执行命令（非 shell），适合需要精确保留参数边界的场景。
-     */
+    @Override
     public ProcessExecResult execute(List<String> command, long timeout, TimeUnit unit) {
         return executeInternal(() -> {
             ProcessBuilder processBuilder = new ProcessBuilder(command);
@@ -137,13 +154,6 @@ public class ProcessCommandExecutor {
                 }
             }
         }
-    }
-
-    private ProcessBuilder buildShellProcess(String command) {
-        if (WINDOWS) {
-            return new ProcessBuilder("powershell", "-Command", command);
-        }
-        return new ProcessBuilder("/bin/bash", "-c", command);
     }
 
     /**

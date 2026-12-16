@@ -1,5 +1,6 @@
 package dev.xtoy.common.crypto;
 
+import dev.xtoy.common.security.crypto.XBase64Processor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
