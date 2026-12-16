@@ -30,7 +30,7 @@ class DefaultProcessCommandExecutorTest {
         if (!Files.isRegularFile(java)) {
             java = javaBin.resolve("java.exe");
         }
-        assertTrue(executor.execute(List.of(java.toString(), "-version"), 10, TimeUnit.SECONDS).isSuccess());
+        assertTrue(executor.execute(List.of(java.toString(), "-version"), 10, TimeUnit.SECONDS).success());
         assertEquals(0, calls.get());
 
         assertSame(failure, assertThrows(IllegalStateException.class,

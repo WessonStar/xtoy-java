@@ -89,7 +89,7 @@ public final class XTotpProcessor {
             }
             truncatedHash &= 0x7fffffff;
             truncatedHash %= (long)Math.pow(10, digits);
-            return String.format("%0" + digits + "d", truncatedHash);
+            return StringUtils.leftPad(Long.toString(truncatedHash), digits, '0');
         } catch (NoSuchAlgorithmException | InvalidKeyException e) {
             log.error("TOTP generate error.", e);
             return StringUtils.EMPTY;

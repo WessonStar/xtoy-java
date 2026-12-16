@@ -35,7 +35,7 @@ abstract class XAbstractTextSerializer implements XTextSerializer {
 
     @Override
     public Map<String, String> deserializeStringMap(InputStream textStream) {
-        return deserialize(textStream, new TypeReference<Map<String, String>>() {});
+        return deserialize(textStream, new TypeReference<>() {});
     }
 
     @Override
@@ -77,7 +77,7 @@ abstract class XAbstractTextSerializer implements XTextSerializer {
         try {
             return mapper.readValue(textStream, tClass);
         } catch (Exception e) {
-            log.error("Error deserializing {} Stream to {}", getTextType(), tClass.getSimpleName(), e);;
+            log.error("Error deserializing {} Stream to {}", getTextType(), tClass.getSimpleName(), e);
             return null;
         }
     }
@@ -91,7 +91,7 @@ abstract class XAbstractTextSerializer implements XTextSerializer {
         try {
             return mapper.readValue(textStream, tRefer);
         } catch (Exception e) {
-            log.error("Error deserializing {} Stream to {}", getTextType(), tRefer.getType(), e);;
+            log.error("Error deserializing {} Stream to {}", getTextType(), tRefer.getType(), e);
             return null;
         }
     }

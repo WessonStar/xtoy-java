@@ -2,6 +2,7 @@ package dev.xtoy.common.text.serializer;
 
 import dev.xtoy.common.enums.XCodeMember;
 import dev.xtoy.common.enums.XIdMember;
+import lombok.Getter;
 
 /**
  * 文本类型枚举
@@ -15,6 +16,7 @@ public enum XTextTypeEnum implements XIdMember, XCodeMember {
 
     private final int id;
     private final String code;
+    @Getter
     private final String showName;
 
     XTextTypeEnum(int id, String code, String showName) {
@@ -33,7 +35,4 @@ public enum XTextTypeEnum implements XIdMember, XCodeMember {
         return code;
     }
 
-    public String getShowName() {
-        return showName;
-    }
 }

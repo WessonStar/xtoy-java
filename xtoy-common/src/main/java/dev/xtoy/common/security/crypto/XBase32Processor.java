@@ -1,12 +1,10 @@
 package dev.xtoy.common.security.crypto;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base32;
 
 /**
  * Base32 处理器
  */
-@Slf4j
 public final class XBase32Processor {
     public static final XBase32Processor INSTANCE = new XBase32Processor();
 

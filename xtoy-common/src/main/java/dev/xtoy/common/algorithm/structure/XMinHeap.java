@@ -38,7 +38,7 @@ public class XMinHeap<T> {
         size--;
 
         if (size > 0) {
-            siftDown(0);
+            siftDown();
         }
         return element;
     }
@@ -67,8 +67,8 @@ public class XMinHeap<T> {
         }
     }
 
-    private void siftDown(int index) {
-        int i = index;
+    private void siftDown() {
+        int i = 0;
         while (i < size) {
             int left = i * 2 + 1;
             int right = i * 2 + 2;

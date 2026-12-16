@@ -100,8 +100,8 @@ public final class XKendallTau {
         }
 
         private static long mergeAndCount(int[] source, int[] aux, int lo, int mid, int hi) {
-            for (int k = lo; k <= hi; k++) {
-                aux[k] = source[k];
+            if (hi + 1 - lo >= 0) {
+                System.arraycopy(source, lo, aux, lo, hi + 1 - lo);
             }
 
             int i = lo;

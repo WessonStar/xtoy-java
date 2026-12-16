@@ -109,7 +109,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
 
         Process process = null;
         BoundedLogBuffer outputTail = new BoundedLogBuffer(processLogTailSize);
-        Future<?> outputReader = null;
+        Future<?> outputReader;
         try {
             ProcessBuilder processBuilder = processBuilderProvider.get();
             process = processBuilder.start();

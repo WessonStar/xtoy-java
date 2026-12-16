@@ -28,8 +28,6 @@ public class XBoundedBuffer<E> {
 
     /**
      * 放入一个元素。如果缓冲区满了，阻塞等待释放空间。
-     * @param element
-     * @throws InterruptedException
      */
     public void put(E element) throws InterruptedException {
         lock.lock();
@@ -47,8 +45,6 @@ public class XBoundedBuffer<E> {
 
     /**
      * 取出一个元素。如果缓冲区空了，阻塞等待新的元素。
-     * @return
-     * @throws InterruptedException
      */
     public E take() throws InterruptedException {
         lock.lock();

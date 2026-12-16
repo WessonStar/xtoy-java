@@ -31,11 +31,21 @@ public class XMedianFinder {
         }
     }
 
+    /**
+     * 返回已添加数字的中位数。
+     *
+     * @throws IllegalStateException 尚未添加任何数字
+     */
     public double findMedian() {
-        if (lowerHeap.size() > upperHeap.size()) {
-            return lowerHeap.peek();
+        if (lowerHeap.isEmpty()) {
+            throw new IllegalStateException("No numbers have been added");
         }
 
-        return ((long)lowerHeap.peek() + upperHeap.peek()) * 1.0 / 2;
+        int lowerMedian = lowerHeap.element();
+        if (lowerHeap.size() > upperHeap.size()) {
+            return lowerMedian;
+        }
+
+        return ((long) lowerMedian + upperHeap.element()) / 2.0;
     }
 }

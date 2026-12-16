@@ -60,8 +60,8 @@ public final class XPemProcessor {
     public PrivateKey decodePrivateKey(String pem) {
         try {
             String base64 = pem
-                    .replaceAll("-----BEGIN PRIVATE KEY-----", "")
-                    .replaceAll("-----END PRIVATE KEY-----", "")
+                    .replace("-----BEGIN PRIVATE KEY-----", "")
+                    .replace("-----END PRIVATE KEY-----", "")
                     .replaceAll("\\s+", "");
             byte[] keyBytes = BASE_64_PROCESSOR.decode(base64);
             PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
@@ -87,8 +87,8 @@ public final class XPemProcessor {
     public PublicKey decodePublicKey(String pem) {
         try {
             String base64 = pem
-                    .replaceAll("-----BEGIN PUBLIC KEY-----", "")
-                    .replaceAll("-----END PUBLIC KEY-----", "")
+                    .replace("-----BEGIN PUBLIC KEY-----", "")
+                    .replace("-----END PUBLIC KEY-----", "")
                     .replaceAll("\\s+", "");
             byte[] keyBytes = BASE_64_PROCESSOR.decode(base64);
             X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);

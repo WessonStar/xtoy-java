@@ -58,7 +58,7 @@ class XJsonSerializerTest {
         assertEquals(30, person.age());
         assertEquals(LocalDateTime.of(2000, 1, 1, 12, 0, 30), person.createTime());
 
-        Person person1 = processor.deserialize(json, new TypeReference<Person>() {
+        Person person1 = processor.deserialize(json, new TypeReference<>() {
         });
         assertNotNull(person1);
         assertEquals("Charlie", person1.name());
@@ -71,7 +71,7 @@ class XJsonSerializerTest {
         assertEquals(30, person2.age());
 
         jsonStream.reset();
-        Person person3 = processor.deserialize(jsonStream, new TypeReference<Person>() {
+        Person person3 = processor.deserialize(jsonStream, new TypeReference<>() {
         });
         assertNotNull(person3);
         assertEquals("Charlie", person3.name());

@@ -6,7 +6,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  * YAML 序列化器
  */
 final class XYamlSerializer extends XAbstractTextSerializer {
-    public static XYamlSerializer DEFAULT = new XYamlSerializer();
+    public static final XYamlSerializer DEFAULT = new XYamlSerializer();
 
     public XYamlSerializer() {
         super(YAMLMapper.builder()

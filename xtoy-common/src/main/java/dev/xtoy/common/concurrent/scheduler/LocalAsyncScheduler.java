@@ -83,7 +83,7 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() {
         Stream.of(defaultExecutor, scheduledExecutor)
                 .forEach(executor -> {
                     executor.shutdown();
@@ -146,24 +146,19 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
         future.completeExceptionally(e);
     }
 
-    private static final class DiscardWithLogPolicy implements RejectedExecutionHandler {
-        private final String executorName;
-
-        private DiscardWithLogPolicy(String executorName) {
-            this.executorName = executorName;
-        }
+    private record DiscardWithLogPolicy(String executorName) implements RejectedExecutionHandler {
 
         @Override
-        public void rejectedExecution(Runnable runnable, ThreadPoolExecutor executor) {
-            log.warn("Discard async task because executor is exhausted. executor: {}, poolSize: {}, activeCount: {}, queueSize: {}, queueRemainingCapacity: {}, completedTaskCount: {}",
-                    executorName,
-                    executor.getPoolSize(),
-                    executor.getActiveCount(),
-                    executor.getQueue().size(),
-                    executor.getQueue().remainingCapacity(),
-                    executor.getCompletedTaskCount());
-            throw new RejectedExecutionException("Executor is exhausted: " + executorName);
+            public void rejectedExecution(Runnable runnable, ThreadPoolExecutor executor) {
+                log.warn("Discard async task because executor is exhausted. executor: {}, poolSize: {}, activeCount: {}, queueSize: {}, queueRemainingCapacity: {}, completedTaskCount: {}",
+                        executorName,
+                        executor.getPoolSize(),
+                        executor.getActiveCount(),
+                        executor.getQueue().size(),
+                        executor.getQueue().remainingCapacity(),
+                        executor.getCompletedTaskCount());
+                throw new RejectedExecutionException("Executor is exhausted: " + executorName);
+            }
         }
-    }
 }
 

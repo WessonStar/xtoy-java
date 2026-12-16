@@ -33,8 +33,8 @@ public final class XMergeSort {
     }
 
     private static void merge(int[] source, int[] aux, int lo, int mid, int hi) {
-        for (int i = lo; i <= hi; i++) {
-            aux[i] = source[i];
+        if (hi + 1 - lo >= 0) {
+            System.arraycopy(source, lo, aux, lo, hi + 1 - lo);
         }
 
         int i = lo;

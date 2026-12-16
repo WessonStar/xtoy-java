@@ -4,13 +4,13 @@ package dev.xtoy.common.algorithm.structure;
  * Trie 前缀树
  */
 public class XTrie {
-    class Node {
+    static class Node {
         Node() {
             this.children = new Node[26];
             this.isEnd = false;
         }
 
-        Node[] children;
+        final Node[] children;
 
         boolean isEnd;
     }
