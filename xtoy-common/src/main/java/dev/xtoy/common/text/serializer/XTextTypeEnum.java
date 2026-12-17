@@ -17,12 +17,12 @@ public enum XTextTypeEnum implements XIdMember, XCodeMember {
     private final int id;
     private final String code;
     @Getter
-    private final String showName;
+    private final String label;
 
-    XTextTypeEnum(int id, String code, String showName) {
+    XTextTypeEnum(int id, String code, String label) {
         this.id = id;
         this.code = code;
-        this.showName = showName;
+        this.label = label;
     }
 
     @Override
