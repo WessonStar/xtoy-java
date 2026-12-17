@@ -10,22 +10,27 @@ import java.util.stream.Stream;
  */
 @Slf4j
 public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
-    private static final int DEFAULT_CORE_POOL_SIZE = 20;
-    private static final int DEFAULT_MAX_POOL_SIZE = 40;
-    private static final int DEFAULT_QUEUE_CAPACITY = 40;
-
     private final ExecutorService defaultExecutor;
     private final ScheduledExecutorService scheduledExecutor;
 
     public LocalAsyncScheduler() {
-        this.defaultExecutor = new ThreadPoolExecutor(
+        final int DEFAULT_CORE_POOL_SIZE = 20;
+        final int DEFAULT_MAX_POOL_SIZE = 40;
+        final int DEFAULT_QUEUE_CAPACITY = 40;
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(
                 DEFAULT_CORE_POOL_SIZE,
                 DEFAULT_MAX_POOL_SIZE,
                 60,
                 TimeUnit.SECONDS,
                 new ArrayBlockingQueue<>(DEFAULT_QUEUE_CAPACITY),
                 new DiscardWithLogPolicy("local-async-default"));
-        this.scheduledExecutor = Executors.newScheduledThreadPool(2);
+        this(executor, Executors.newScheduledThreadPool(2));
+    }
+
+    public LocalAsyncScheduler(ExecutorService executor,
+                               ScheduledExecutorService scheduledExecutor) {
+        this.defaultExecutor = executor;
+        this.scheduledExecutor = scheduledExecutor;
     }
 
     @Override
@@ -149,16 +154,16 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
     private record DiscardWithLogPolicy(String executorName) implements RejectedExecutionHandler {
 
         @Override
-            public void rejectedExecution(Runnable runnable, ThreadPoolExecutor executor) {
-                log.warn("Discard async task because executor is exhausted. executor: {}, poolSize: {}, activeCount: {}, queueSize: {}, queueRemainingCapacity: {}, completedTaskCount: {}",
-                        executorName,
-                        executor.getPoolSize(),
-                        executor.getActiveCount(),
-                        executor.getQueue().size(),
-                        executor.getQueue().remainingCapacity(),
-                        executor.getCompletedTaskCount());
-                throw new RejectedExecutionException("Executor is exhausted: " + executorName);
-            }
+        public void rejectedExecution(Runnable runnable, ThreadPoolExecutor executor) {
+            log.warn("Discard async task because executor is exhausted. executor: {}, poolSize: {}, activeCount: {}, queueSize: {}, queueRemainingCapacity: {}, completedTaskCount: {}",
+                    executorName,
+                    executor.getPoolSize(),
+                    executor.getActiveCount(),
+                    executor.getQueue().size(),
+                    executor.getQueue().remainingCapacity(),
+                    executor.getCompletedTaskCount());
+            throw new RejectedExecutionException("Executor is exhausted: " + executorName);
         }
+    }
 }
 
