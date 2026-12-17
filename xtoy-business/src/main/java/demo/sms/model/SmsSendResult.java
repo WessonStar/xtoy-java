@@ -10,7 +10,7 @@ public class SmsSendResult {
     private boolean accepted;
 
     /**
-     * 发送回执 ID，用于查询投递状态
+     * 消息 ID
      */
-    private String bizId;
+    private String messageId;
 }

@@ -2,27 +2,29 @@ package demo.sms.model;
 
 import lombok.Data;
 
+import java.time.Instant;
+
 @Data
-public class SmsSendDetail {
+public class SmsSendRecord {
     /**
      * 手机号
      */
     private String phoneNumber;
 
     /**
-     * 发送回执 ID
+     * 消息 ID
      */
-    private String bizId;
+    private String messageId;
 
     /**
-     * 发送日期: yyyy-MM-dd HH:mm:ss
+     * 发送时间
      */
-    private String sendDate;
+    private Instant sendTime;
 
     /**
-     * 接收日期: yyyy-MM-dd HH:mm:ss
+     * 接收时间
      */
-    private String receiveDate;
+    private Instant receiveTime;
 
     /**
      * 内容
@@ -35,7 +37,7 @@ public class SmsSendDetail {
     private SmsSendStatusEnum sendStatus;
 
     /**
-     * 错误码
+     * 状态码
      */
-    private String errorCode;
+    private String statusCode;
 }
