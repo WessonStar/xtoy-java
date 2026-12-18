@@ -15,7 +15,7 @@ public enum SmsSendStatusEnum implements XIdMember {
     @Getter
     private final String label;
 
-    private SmsSendStatusEnum(int id, String label) {
+    SmsSendStatusEnum(int id, String label) {
         this.id = id;
         this.label = label;
     }

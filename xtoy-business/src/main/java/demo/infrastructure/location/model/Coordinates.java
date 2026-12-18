@@ -9,7 +9,7 @@ import java.util.Objects;
  * @param longitude 经度，范围为 [-180, 180]
  * @param coordinateSystem 适用于该坐标的坐标系
  */
-public record Coordinates(double latitude, double longitude, CoordinateSystem coordinateSystem) {
+public record Coordinates(double latitude, double longitude, CoordinateSystemEnum coordinateSystem) {
     public Coordinates {
         if (!Double.isFinite(latitude) || latitude < -90 || latitude > 90) {
             throw new IllegalArgumentException("latitude must be between -90 and 90");
