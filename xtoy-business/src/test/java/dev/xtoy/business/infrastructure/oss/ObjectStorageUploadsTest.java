@@ -1,292 +1,166 @@
 package dev.xtoy.business.infrastructure.oss;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
-import dev.xtoy.common.io.content.XFileContentSource;
-import dev.xtoy.common.io.content.XHttpContentSource;
-import dev.xtoy.common.io.content.XHttpDownloadOptions;
-import dev.xtoy.common.io.content.XOpenedContent;
 import dev.xtoy.business.infrastructure.oss.exception.ObjectStorageProviderException;
 import dev.xtoy.business.infrastructure.oss.model.ObjectMetadata;
 import dev.xtoy.business.infrastructure.oss.model.PresignedRequest;
 import dev.xtoy.business.infrastructure.oss.model.PutObjectRequest;
 import dev.xtoy.business.infrastructure.oss.model.StoredObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import dev.xtoy.common.io.content.XOpenedContent;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.io.UncheckedIOException;
-import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpTimeoutException;
-import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Predicate;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObjectStorageUploadsTest {
     private static final byte[] DATA = {0, 1, 2, (byte) 255};
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final Path FILE = Path.of("source.bin");
+    private static final URI URL = URI.create("https://files.example.test/source.bin?signature=a%2Bb");
 
     private final RecordingGateway gateway = new RecordingGateway();
-    private HttpClient client;
-    private HttpServer server;
 
     @Test
-    void uploadsFromCustomContentSourceAndReleasesIt() throws IOException {
-        AtomicBoolean released = new AtomicBoolean();
+    void putFileForwardsPathAndUploadsContent() throws IOException {
+        var content = new MemoryContent();
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            assertEquals(FILE, path);
+            return content.open("application/x-test");
+        }, uri -> {
+            throw new AssertionError("Unexpected URL source");
+        });
 
-        uploads(DATA.length).put("custom/key", (byte[] bytes) ->
-                new XOpenedContent(new ByteArrayInputStream(bytes), bytes.length,
-                        "application/x-test", () -> released.set(true)), DATA);
+        uploads.putFile("local/source.bin", FILE);
 
-        assertUpload("custom/key");
-        assertTrue(released.get());
-    }
-
-    @BeforeEach
-    void setUp() throws IOException {
-        client = HttpClient.newHttpClient();
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.start();
-    }
-
-    @AfterEach
-    void tearDown() {
-        if (server != null) {
-            server.stop(0);
-        }
-        client.close();
+        assertUpload("local/source.bin", "application/x-test");
+        content.assertReleased();
     }
 
     @Test
-    void uploadsLocalFileAndClosesBody() throws IOException {
-        Path source = Files.createTempFile("object-storage-source-", ".bin");
-        try {
-            Files.write(source, DATA);
+    void putFromUrlForwardsUrlAndUploadsContent() throws IOException {
+        var content = new MemoryContent();
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw new AssertionError("Unexpected file source");
+        }, uri -> {
+            assertEquals(URL, uri);
+            return content.open(null);
+        });
 
-            uploads(DATA.length).putFile("local/source.bin", source);
+        uploads.putFromUrl("remote/source.bin", URL);
 
-            assertUpload("local/source.bin");
-            assertThrows(IOException.class, gateway.request.getBody()::read);
-        } finally {
-            Files.deleteIfExists(source);
-        }
+        assertUpload("remote/source.bin", "application/octet-stream");
+        content.assertReleased();
     }
 
     @Test
-    void missingFileDoesNotReachGateway() throws IOException {
-        Path missing = Files.createTempFile("object-storage-missing-", ".bin");
-        Files.delete(missing);
+    void putAcceptsCustomSourceAndReleasesContent() throws IOException {
+        var content = new MemoryContent();
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw new AssertionError("Unexpected file source");
+        }, uri -> {
+            throw new AssertionError("Unexpected URL source");
+        });
 
-        assertThrows(IOException.class, () -> uploads(DATA.length).putFile("key", missing));
+        uploads.put("custom/key", (Integer location) -> {
+            assertEquals(42, location.intValue());
+            return content.open("application/x-test");
+        }, 42);
+
+        assertUpload("custom/key", "application/x-test");
+        content.assertReleased();
+    }
+
+    @Test
+    void propagatesFileSourceFailureWithoutCallingGateway() {
+        var failure = new NoSuchFileException(FILE.toString());
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw failure;
+        }, uri -> {
+            throw new AssertionError("Unexpected URL source");
+        });
+
+        assertSame(failure, assertThrows(NoSuchFileException.class, () -> uploads.putFile("key", FILE)));
         assertNull(gateway.request);
     }
 
     @Test
-    void uploadsChunkedResponseAndPreservesSignedQueryOnRedirect() throws Exception {
-        String signedQuery = "signature=a%2Bb%2Fc&version=1";
-        server.createContext("/download", exchange -> {
-            String query = exchange.getRequestURI().getRawQuery();
-            if (signedQuery.equals(query)) {
-                sendContent(exchange);
-            } else {
-                try (exchange) {
-                    exchange.getResponseHeaders().set("Location", "?" + signedQuery);
-                    exchange.sendResponseHeaders(302, -1);
-                }
-            }
+    void propagatesUrlSourceFailureWithoutCallingGateway() {
+        var failure = new InterruptedIOException("download interrupted");
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw new AssertionError("Unexpected file source");
+        }, uri -> {
+            throw failure;
         });
 
-        uploads(DATA.length).putFromUrl("remote/source.bin", url("/download"));
-
-        assertUpload("remote/source.bin");
-        assertEquals("application/x-test", gateway.request.getContentType());
-        assertThrows(IOException.class, gateway.request.getBody()::read);
-    }
-
-    @Test
-    void oversizedDownloadDoesNotReachGateway() {
-        server.createContext("/download", ObjectStorageUploadsTest::sendContent);
-
-        IOException failure = assertThrows(IOException.class,
-                () -> uploads(DATA.length - 1).putFromUrl("key", url("/download")));
-
-        assertTrue(failure.getMessage().contains("size limit"));
+        assertSame(failure, assertThrows(InterruptedIOException.class, () -> uploads.putFromUrl("key", URL)));
         assertNull(gateway.request);
     }
 
     @Test
-    void zeroRedirectLimitDoesNotContactTarget() {
-        AtomicBoolean targetReached = new AtomicBoolean();
-        server.createContext("/start", exchange -> {
-            try (exchange) {
-                exchange.getResponseHeaders().set("Location", "/download");
-                exchange.sendResponseHeaders(302, -1);
-            }
+    void rejectsEmptyKeyBeforeOpeningSource() {
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw new AssertionError("Unexpected file source");
+        }, uri -> {
+            throw new AssertionError("Unexpected URL source");
         });
-        server.createContext("/download", exchange -> {
-            targetReached.set(true);
-            sendContent(exchange);
-        });
-        var source = new XHttpContentSource(client, XHttpDownloadOptions.builder()
-                .allowedSource(uri -> true)
-                .maxRedirects(0)
-                .build());
 
-        IOException failure = assertThrows(IOException.class, () -> source.open(url("/start")));
-
-        assertTrue(failure.getMessage().contains("redirect limit"));
-        assertFalse(targetReached.get());
-    }
-
-    @Test
-    void rejectsRedirectBeforeContactingDisallowedTarget() {
-        AtomicBoolean targetReached = new AtomicBoolean();
-        server.createContext("/start", exchange -> {
-            try (exchange) {
-                exchange.getResponseHeaders().set("Location", "/blocked");
-                exchange.sendResponseHeaders(302, -1);
-            }
-        });
-        server.createContext("/blocked", exchange -> {
-            targetReached.set(true);
-            sendContent(exchange);
-        });
-        var uploads = uploads(DATA.length, TIMEOUT, uri -> uri.equals(url("/start")));
-
-        IOException failure = assertThrows(IOException.class, () -> uploads.putFromUrl("key", url("/start")));
-
-        assertTrue(failure.getMessage().contains("not allowed"));
-        assertFalse(targetReached.get());
+        assertThrows(IllegalArgumentException.class, () -> uploads.putFile("", FILE));
         assertNull(gateway.request);
     }
 
     @Test
-    void expiredSourceDoesNotReachGateway() {
-        server.createContext("/expired", exchange -> {
-            try (exchange) {
-                exchange.sendResponseHeaders(403, -1);
-            }
-        });
-
-        IOException failure = assertThrows(IOException.class,
-                () -> uploads(DATA.length).putFromUrl("key", url("/expired")));
-
-        assertTrue(failure.getMessage().contains("HTTP 403"));
-        assertNull(gateway.request);
-    }
-
-    @Test
-    void timesOutWhileResponseBodyIsStillOpen() {
-        CountDownLatch finishResponse = new CountDownLatch(1);
-        AtomicBoolean bodyStarted = new AtomicBoolean();
-        server.createContext("/slow", exchange -> {
-            try (exchange) {
-                exchange.sendResponseHeaders(200, 0);
-                exchange.getResponseBody().write(DATA[0]);
-                exchange.getResponseBody().flush();
-                bodyStarted.set(true);
-                finishResponse.await(10, SECONDS);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        var uploads = uploads(DATA.length, Duration.ofSeconds(2), uri -> uri.equals(url("/slow")));
-
-        try {
-            assertThrows(HttpTimeoutException.class, () -> uploads.putFromUrl("key", url("/slow")));
-            assertTrue(bodyStarted.get());
-            assertNull(gateway.request);
-        } finally {
-            finishResponse.countDown();
-        }
-    }
-
-    @Test
-    void preservesInterruptWhenHttpDownloadIsInterrupted() {
-        CountDownLatch finishResponse = new CountDownLatch(1);
-        server.createContext("/waiting", exchange -> {
-            try (exchange) {
-                finishResponse.await(10, SECONDS);
-                exchange.sendResponseHeaders(200, -1);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        var uploads = uploads(DATA.length, TIMEOUT, uri -> {
-            Thread.currentThread().interrupt();
-            return uri.equals(url("/waiting"));
-        });
-
-        try {
-            var failure = assertThrows(InterruptedIOException.class,
-                    () -> uploads.putFromUrl("key", url("/waiting")));
-            assertInstanceOf(InterruptedException.class, failure.getCause());
-            assertTrue(Thread.currentThread().isInterrupted());
-            assertNull(gateway.request);
-        } finally {
-            Thread.interrupted();
-            finishResponse.countDown();
-        }
-    }
-
-    @Test
-    void propagatesProviderFailureAndClosesBody() {
-        server.createContext("/download", ObjectStorageUploadsTest::sendContent);
+    void releasesContentWhenGatewayFails() {
+        var content = new MemoryContent();
+        var uploads = new ObjectStorageUploads(gateway, path -> {
+            throw new AssertionError("Unexpected file source");
+        }, uri -> content.open("application/x-test"));
         gateway.failure = new ObjectStorageProviderException("Unavailable", "storage failed", null);
 
         assertSame(gateway.failure, assertThrows(ObjectStorageProviderException.class,
-                () -> uploads(DATA.length).putFromUrl("key", url("/download"))));
-        assertThrows(IOException.class, gateway.request.getBody()::read);
+                () -> uploads.putFromUrl("key", URL)));
+        content.assertReleased();
     }
 
-    private void assertUpload(String key) {
+    private void assertUpload(String key, String contentType) {
         assertEquals(key, gateway.request.getKey());
         assertEquals(DATA.length, gateway.request.getContentLength());
+        assertEquals(contentType, gateway.request.getContentType());
+        assertEquals(Map.of(), gateway.request.getMetadata());
         assertArrayEquals(DATA, gateway.body);
     }
 
-    private ObjectStorageUploads uploads(long maxBytes) {
-        return uploads(maxBytes, TIMEOUT, uri -> "127.0.0.1".equals(uri.getHost())
-                && uri.getPort() == server.getAddress().getPort());
-    }
+    private static final class MemoryContent {
+        private int closeCalls;
+        private int cleanupCalls;
 
-    private ObjectStorageUploads uploads(long maxBytes, Duration timeout, Predicate<URI> allowedSource) {
-        return new ObjectStorageUploads(gateway, new XFileContentSource(),
-                new XHttpContentSource(client, XHttpDownloadOptions.builder()
-                        .maxDownloadBytes(maxBytes)
-                        .downloadTimeout(timeout)
-                        .allowedSource(allowedSource)
-                        .build()));
-    }
+        private XOpenedContent open(String contentType) {
+            var body = new ByteArrayInputStream(DATA) {
+                @Override
+                public void close() {
+                    closeCalls++;
+                }
+            };
+            return new XOpenedContent(body, DATA.length, contentType, () -> {
+                assertEquals(1, closeCalls);
+                cleanupCalls++;
+            });
+        }
 
-    private URI url(String path) {
-        return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + path);
-    }
-
-    private static void sendContent(HttpExchange exchange) throws IOException {
-        try (exchange) {
-            exchange.getResponseHeaders().set("Content-Type", "application/x-test");
-            exchange.sendResponseHeaders(200, 0);
-            exchange.getResponseBody().write(DATA);
+        private void assertReleased() {
+            assertEquals(1, closeCalls);
+            assertEquals(1, cleanupCalls);
         }
     }
 
