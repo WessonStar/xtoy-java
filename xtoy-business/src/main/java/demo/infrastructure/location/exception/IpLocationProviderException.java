@@ -1,15 +1,15 @@
 package demo.infrastructure.location.exception;
 
+import demo.infrastructure.base.exception.ProviderException;
+
 import java.io.Serial;
 
 /**
  * 调用 IP 定位供应商失败。
  */
-public class IpLocationProviderException extends RuntimeException {
+public class IpLocationProviderException extends ProviderException {
     @Serial
     private static final long serialVersionUID = 1L;
-
-    private final String providerErrorCode;
 
     /**
      * @param providerErrorCode 用于排查的供应商错误码，供应商未返回错误码时传 {@code null}
@@ -17,11 +17,6 @@ public class IpLocationProviderException extends RuntimeException {
      * @param cause 原始异常，没有原始异常时传 {@code null}
      */
     public IpLocationProviderException(String providerErrorCode, String message, Throwable cause) {
-        super(message, cause);
-        this.providerErrorCode = providerErrorCode;
-    }
-
-    public String getProviderErrorCode() {
-        return providerErrorCode;
+        super(providerErrorCode, message, cause);
     }
 }

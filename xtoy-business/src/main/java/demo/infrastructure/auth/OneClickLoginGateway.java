@@ -2,11 +2,12 @@ package demo.infrastructure.auth;
 
 import demo.infrastructure.auth.exception.OneClickLoginProviderException;
 import demo.infrastructure.auth.model.PhoneNumberExchangeResult;
+import demo.infrastructure.base.IdentifiedGateway;
 
 /**
  * 一键登录网关
  */
-public interface OneClickLoginGateway {
+public interface OneClickLoginGateway extends IdentifiedGateway {
     /**
      * 用一键登录令牌向供应商换取本机号码。
      *

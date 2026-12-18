@@ -1,5 +1,6 @@
 package demo.infrastructure.sms;
 
+import demo.infrastructure.base.IdentifiedGateway;
 import demo.infrastructure.sms.model.SmsSendRecord;
 import demo.infrastructure.sms.model.SmsSendRecordQuery;
 import demo.infrastructure.sms.model.SmsSendResult;
@@ -10,13 +11,7 @@ import java.util.List;
 /**
  * 短信网关
  */
-public interface SmsGateway {
-    /**
-     * 获取网关标识
-     * @return 网关唯一标识
-     */
-    String getGatewayId();
-
+public interface SmsGateway extends IdentifiedGateway {
     /**
      * 发送模板短信
      * @param cmd 模板命令

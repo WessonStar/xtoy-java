@@ -1,21 +1,15 @@
 package demo.infrastructure.auth.exception;
 
-import lombok.Getter;
+import demo.infrastructure.base.exception.ProviderException;
 
 import java.io.Serial;
 
 /**
  * 调用一键登录供应商失败。
  */
-@Getter
-public class OneClickLoginProviderException extends RuntimeException {
+public class OneClickLoginProviderException extends ProviderException {
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 用于排查的供应商错误码，没有错误码时返回 {@code null}
-     */
-    private final String providerErrorCode;
 
     /**
      * @param providerErrorCode 用于排查的供应商错误码，供应商未返回错误码时传 {@code null}
@@ -23,8 +17,7 @@ public class OneClickLoginProviderException extends RuntimeException {
      * @param cause 原始异常，没有原始异常时传 {@code null}
      */
     public OneClickLoginProviderException(String providerErrorCode, String message, Throwable cause) {
-        super(message, cause);
-        this.providerErrorCode = providerErrorCode;
+        super(providerErrorCode, message, cause);
     }
 
 }

@@ -1,5 +1,6 @@
 package demo.infrastructure.location;
 
+import demo.infrastructure.base.IdentifiedGateway;
 import demo.infrastructure.location.exception.IpLocationProviderException;
 import demo.infrastructure.location.model.IpLocation;
 
@@ -9,12 +10,7 @@ import java.util.Optional;
 /**
  * 通过供应商服务查询 IP 地址的大致地理位置。
  */
-public interface IpLocationGateway {
-    /**
-     * @return 实现的稳定且唯一的网关标识，可用于按配置选择供应商
-     */
-    String getGatewayId();
-
+public interface IpLocationGateway extends IdentifiedGateway {
     /**
      * 同步查询指定 IP 地址的地理位置。实现应始终向供应商传入该地址。
      *
