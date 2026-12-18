@@ -1,10 +1,12 @@
 package demo.infrastructure.sms.model;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.util.Map;
 
 @Data
+@Builder
 public class TemplateSmsSendCmd {
     /**
      * 手机号

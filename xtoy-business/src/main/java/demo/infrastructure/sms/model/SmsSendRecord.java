@@ -1,10 +1,12 @@
 package demo.infrastructure.sms.model;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.Instant;
 
 @Data
+@Builder
 public class SmsSendRecord {
     /**
      * 手机号
