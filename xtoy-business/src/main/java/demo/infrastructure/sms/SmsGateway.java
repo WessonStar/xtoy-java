@@ -1,12 +1,11 @@
-package demo.sms;
+package demo.infrastructure.sms;
 
-import demo.sms.model.SmsSendRecord;
-import demo.sms.model.SmsSendRecordQuery;
-import demo.sms.model.SmsSendResult;
-import demo.sms.model.TemplateSmsSendCmd;
+import demo.infrastructure.sms.model.SmsSendRecord;
+import demo.infrastructure.sms.model.SmsSendRecordQuery;
+import demo.infrastructure.sms.model.SmsSendResult;
+import demo.infrastructure.sms.model.TemplateSmsSendCmd;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * 短信网关

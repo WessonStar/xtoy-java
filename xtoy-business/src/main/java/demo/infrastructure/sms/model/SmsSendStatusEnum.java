@@ -1,4 +1,4 @@
-package demo.sms.model;
+package demo.infrastructure.sms.model;
 
 import dev.xtoy.common.enums.XIdMember;
 import lombok.Getter;
