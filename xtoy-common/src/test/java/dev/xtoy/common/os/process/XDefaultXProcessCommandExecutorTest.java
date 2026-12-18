@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DefaultProcessCommandExecutorTest {
+class XDefaultXProcessCommandExecutorTest {
     @Test
     void probesOncePerShellExecutionAndSkipsDetectionForDirectExecution() {
         AtomicInteger calls = new AtomicInteger();
         IllegalStateException failure = new IllegalStateException("Stop before launching a shell");
-        ProcessCommandExecutor executor = new DefaultProcessCommandExecutor(1, () -> {
+        XProcessCommandExecutor executor = new XDefaultXProcessCommandExecutor(1, () -> {
             calls.incrementAndGet();
             throw failure;
         });

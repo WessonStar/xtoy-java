@@ -1,9 +1,9 @@
 package dev.xtoy.common.os.process;
 
-import dev.xtoy.common.os.JvmOperatingSystemDetector;
-import dev.xtoy.common.os.OperatingSystem;
-import dev.xtoy.common.os.OperatingSystemDetector;
-import dev.xtoy.common.os.OperatingSystemInfo;
+import dev.xtoy.common.os.XJvmOperatingSystemDetector;
+import dev.xtoy.common.os.XOperatingSystem;
+import dev.xtoy.common.os.XOperatingSystemDetector;
+import dev.xtoy.common.os.XOperatingSystemInfo;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
@@ -19,11 +19,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 
 @Slf4j
-public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
+public class XDefaultXProcessCommandExecutor implements XProcessCommandExecutor {
     /**
      * 默认执行器，适合大多数轻量命令执行场景。
      */
-    public static final ProcessCommandExecutor DEFAULT = new DefaultProcessCommandExecutor(4);
+    public static final XProcessCommandExecutor DEFAULT = new XDefaultXProcessCommandExecutor(4);
 
     private final int processLogTailSize;
     private final int summaryMaxLength;
@@ -33,30 +33,30 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
     private final TimeUnit stopProcessWaitUnit;
     private final String logReaderThreadPrefix;
     private final ExecutorService logReaderExecutor;
-    private final OperatingSystemDetector operatingSystemDetector;
+    private final XOperatingSystemDetector operatingSystemDetector;
 
-    public DefaultProcessCommandExecutor(int logReaderThreadCount) {
-        this(logReaderThreadCount, new JvmOperatingSystemDetector());
+    public XDefaultXProcessCommandExecutor(int logReaderThreadCount) {
+        this(logReaderThreadCount, new XJvmOperatingSystemDetector());
     }
 
-    public DefaultProcessCommandExecutor(int logReaderThreadCount, OperatingSystemDetector operatingSystemDetector) {
+    public XDefaultXProcessCommandExecutor(int logReaderThreadCount, XOperatingSystemDetector operatingSystemDetector) {
         this(10, 240, logReaderThreadCount, "process-log-reader-",
                 2, TimeUnit.SECONDS, 3, TimeUnit.SECONDS, operatingSystemDetector);
     }
 
-    public DefaultProcessCommandExecutor(
+    public XDefaultXProcessCommandExecutor(
             int processLogTailSize, int summaryMaxLength, int logReaderThreadCount,
             String logReaderThreadPrefix, long logReaderWaitTimeout, TimeUnit logReaderWaitUnit,
             long stopProcessWaitTimeout, TimeUnit stopProcessWaitUnit) {
         this(processLogTailSize, summaryMaxLength, logReaderThreadCount, logReaderThreadPrefix,
                 logReaderWaitTimeout, logReaderWaitUnit, stopProcessWaitTimeout, stopProcessWaitUnit,
-                new JvmOperatingSystemDetector());
+                new XJvmOperatingSystemDetector());
     }
 
-    public DefaultProcessCommandExecutor(
+    public XDefaultXProcessCommandExecutor(
             int processLogTailSize, int summaryMaxLength, int logReaderThreadCount,
             String logReaderThreadPrefix, long logReaderWaitTimeout, TimeUnit logReaderWaitUnit,
-            long stopProcessWaitTimeout, TimeUnit stopProcessWaitUnit, OperatingSystemDetector operatingSystemDetector) {
+            long stopProcessWaitTimeout, TimeUnit stopProcessWaitUnit, XOperatingSystemDetector operatingSystemDetector) {
         this.operatingSystemDetector = Objects.requireNonNull(operatingSystemDetector, "operatingSystemDetector");
         this.processLogTailSize = processLogTailSize;
         this.summaryMaxLength = summaryMaxLength;
@@ -80,19 +80,19 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
      * 在 Windows 上使用 PowerShell，在其他系统或无探测结果时使用 Bash。
      */
     @Override
-    public ProcessExecResult executeByShell(String command, long timeout, TimeUnit unit) {
+    public XProcessExecResult executeByShell(String command, long timeout, TimeUnit unit) {
         return executeInternal(() -> {
-            OperatingSystem operatingSystem = operatingSystemDetector.detect()
-                    .map(OperatingSystemInfo::operatingSystem)
-                    .orElse(OperatingSystem.OTHER);
-            ProcessBuilder processBuilder = new ProcessBuilder(ShellCommandResolver.arguments(operatingSystem, command));
+            XOperatingSystem operatingSystem = operatingSystemDetector.detect()
+                    .map(XOperatingSystemInfo::operatingSystem)
+                    .orElse(XOperatingSystem.OTHER);
+            ProcessBuilder processBuilder = new ProcessBuilder(XShellCommandResolver.arguments(operatingSystem, command));
             processBuilder.redirectErrorStream(true);
             return processBuilder;
         }, summarizeCommand(command), timeout, unit);
     }
 
     @Override
-    public ProcessExecResult execute(List<String> command, long timeout, TimeUnit unit) {
+    public XProcessExecResult execute(List<String> command, long timeout, TimeUnit unit) {
         return executeInternal(() -> {
             ProcessBuilder processBuilder = new ProcessBuilder(command);
             processBuilder.redirectErrorStream(true);
@@ -100,7 +100,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
         }, summarizeCommand(String.join(" ", command)), timeout, unit);
     }
 
-    private ProcessExecResult executeInternal(
+    private XProcessExecResult executeInternal(
             ProcessBuilderProvider processBuilderProvider, String commandSummary, long timeout, TimeUnit unit) {
         long startTime = System.currentTimeMillis();
         String execId = UUID.randomUUID().toString().substring(0, 8);
@@ -108,7 +108,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
                 unit.name().toLowerCase(Locale.ROOT), commandSummary);
 
         Process process = null;
-        BoundedLogBuffer outputTail = new BoundedLogBuffer(processLogTailSize);
+        XBoundedLogBuffer outputTail = new XBoundedLogBuffer(processLogTailSize);
         Future<?> outputReader;
         try {
             ProcessBuilder processBuilder = processBuilderProvider.get();
@@ -122,7 +122,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
                         execId, costMs, commandSummary, outputTail.snapshot());
                 stopProcess(process);
                 waitLogReader(outputReader, execId);
-                return new ProcessExecResult(false, true, -1, costMs);
+                return new XProcessExecResult(false, true, -1, costMs);
             }
 
             int exitCode = process.exitValue();
@@ -131,12 +131,12 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
             if (exitCode != 0) {
                 log.warn("Exec command failed. execId: {}, costMs: {}, exitCode: {}, command: {}, tailLogs: {}",
                         execId, costMs, exitCode, commandSummary, outputTail.snapshot());
-                return new ProcessExecResult(false, false, exitCode, costMs);
+                return new XProcessExecResult(false, false, exitCode, costMs);
             }
 
             log.info("Exec command success. execId: {}, costMs: {}, exitCode: {}, command: {}",
                     execId, costMs, exitCode, commandSummary);
-            return new ProcessExecResult(true, false, exitCode, costMs);
+            return new XProcessExecResult(true, false, exitCode, costMs);
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -144,7 +144,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
             long costMs = System.currentTimeMillis() - startTime;
             log.warn("Exec command error. execId: {}, command: {}, msg: {}, tailLogs: {}",
                     execId, commandSummary, e.getMessage(), outputTail.snapshot(), e);
-            return new ProcessExecResult(false, false, -1, costMs);
+            return new XProcessExecResult(false, false, -1, costMs);
         } finally {
             if (process != null) {
                 try {
@@ -159,7 +159,7 @@ public class DefaultProcessCommandExecutor implements ProcessCommandExecutor {
     /**
      * 异步读取进程输出，只保留尾部若干行日志。
      */
-    private Future<?> startProcessLogReader(InputStream inputStream, BoundedLogBuffer outputTail) {
+    private Future<?> startProcessLogReader(InputStream inputStream, XBoundedLogBuffer outputTail) {
         try {
             return logReaderExecutor.submit(() -> {
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {

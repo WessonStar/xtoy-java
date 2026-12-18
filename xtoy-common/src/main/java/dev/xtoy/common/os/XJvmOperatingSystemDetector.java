@@ -6,32 +6,32 @@ import java.util.Optional;
 /**
  * 根据 JVM 的 {@code os.name} 属性探测操作系统。
  */
-public final class JvmOperatingSystemDetector implements OperatingSystemDetector {
+public final class XJvmOperatingSystemDetector implements XOperatingSystemDetector {
     private static final String OS_NAME_PROPERTY = "os.name";
 
     @Override
-    public Optional<OperatingSystemInfo> detect() {
+    public Optional<XOperatingSystemInfo> detect() {
         return fromName(System.getProperty(OS_NAME_PROPERTY, ""));
     }
 
-    static Optional<OperatingSystemInfo> fromName(String rawName) {
+    static Optional<XOperatingSystemInfo> fromName(String rawName) {
         if (rawName.isBlank()) {
             return Optional.empty();
         }
-        return Optional.of(OperatingSystemInfo.of(classify(rawName), rawName, OS_NAME_PROPERTY));
+        return Optional.of(XOperatingSystemInfo.of(classify(rawName), rawName, OS_NAME_PROPERTY));
     }
 
-    private static OperatingSystem classify(String rawName) {
+    private static XOperatingSystem classify(String rawName) {
         String name = rawName.strip().toLowerCase(Locale.ROOT);
         if (name.startsWith("windows")) {
-            return OperatingSystem.WINDOWS;
+            return XOperatingSystem.WINDOWS;
         }
         if (name.startsWith("linux")) {
-            return OperatingSystem.LINUX;
+            return XOperatingSystem.LINUX;
         }
         if (name.startsWith("mac") || name.startsWith("darwin")) {
-            return OperatingSystem.MACOS;
+            return XOperatingSystem.MACOS;
         }
-        return OperatingSystem.OTHER;
+        return XOperatingSystem.OTHER;
     }
 }

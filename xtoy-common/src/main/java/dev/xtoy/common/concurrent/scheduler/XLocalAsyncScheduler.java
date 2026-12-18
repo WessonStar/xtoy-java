@@ -9,11 +9,11 @@ import java.util.stream.Stream;
  * 本地异步调度器
  */
 @Slf4j
-public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
+public class XLocalAsyncScheduler implements XAsyncScheduler, AutoCloseable {
     private final ExecutorService defaultExecutor;
     private final ScheduledExecutorService scheduledExecutor;
 
-    public LocalAsyncScheduler() {
+    public XLocalAsyncScheduler() {
         final int DEFAULT_CORE_POOL_SIZE = 20;
         final int DEFAULT_MAX_POOL_SIZE = 40;
         final int DEFAULT_QUEUE_CAPACITY = 40;
@@ -27,43 +27,43 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
         this(executor, Executors.newScheduledThreadPool(2));
     }
 
-    public LocalAsyncScheduler(ExecutorService executor,
-                               ScheduledExecutorService scheduledExecutor) {
+    public XLocalAsyncScheduler(ExecutorService executor,
+                                ScheduledExecutorService scheduledExecutor) {
         this.defaultExecutor = executor;
         this.scheduledExecutor = scheduledExecutor;
     }
 
     @Override
     public CompletableFuture<Void> runAsync(Runnable runnable) {
-        return runAsync(runnable, AsyncRejectStrategy.THROW);
+        return runAsync(runnable, XAsyncRejectStrategy.THROW);
     }
 
     @Override
-    public CompletableFuture<Void> runAsync(Runnable runnable, AsyncRejectStrategy rejectStrategy) {
+    public CompletableFuture<Void> runAsync(Runnable runnable, XAsyncRejectStrategy rejectStrategy) {
         return runAsync(runnable, defaultExecutor, rejectStrategy);
     }
 
     @Override
     public CompletableFuture<Void> runAsync(Runnable runnable, ExecutorService executor) {
-        return runAsync(runnable, executor, AsyncRejectStrategy.THROW);
+        return runAsync(runnable, executor, XAsyncRejectStrategy.THROW);
     }
 
     @Override
     public CompletableFuture<Void> runAsync(
-            Runnable runnable, ExecutorService executor, AsyncRejectStrategy rejectStrategy) {
-        return runAsyncSafely(MdcRunnable.wrap(runnable), executor, "runAsync", rejectStrategy);
+            Runnable runnable, ExecutorService executor, XAsyncRejectStrategy rejectStrategy) {
+        return runAsyncSafely(XMdcRunnable.wrap(runnable), executor, "runAsync", rejectStrategy);
     }
 
     @Override
     public CompletableFuture<Void> delayRunAsync(Runnable runnable, long delay, TimeUnit timeUnit) {
-        return delayRunAsync(runnable, delay, timeUnit, AsyncRejectStrategy.THROW);
+        return delayRunAsync(runnable, delay, timeUnit, XAsyncRejectStrategy.THROW);
     }
 
     @Override
     public CompletableFuture<Void> delayRunAsync(
-            Runnable runnable, long delay, TimeUnit timeUnit, AsyncRejectStrategy rejectStrategy) {
+            Runnable runnable, long delay, TimeUnit timeUnit, XAsyncRejectStrategy rejectStrategy) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        Runnable mdcRunnable = MdcRunnable.wrap(runnable);
+        Runnable mdcRunnable = XMdcRunnable.wrap(runnable);
         try {
             scheduledExecutor.schedule(() -> {
                 try {
@@ -104,15 +104,15 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
     }
 
     private CompletableFuture<Void> runAsyncSafely(
-            Runnable runnable, Executor executor, String operation, AsyncRejectStrategy rejectStrategy) {
+            Runnable runnable, Executor executor, String operation, XAsyncRejectStrategy rejectStrategy) {
         try {
             return CompletableFuture.runAsync(runnable, executor);
         } catch (RejectedExecutionException e) {
-            if (rejectStrategy == AsyncRejectStrategy.DISCARD) {
+            if (rejectStrategy == XAsyncRejectStrategy.DISCARD) {
                 log.debug("Async task submit rejected and discarded. operation: {}", operation, e);
                 return CompletableFuture.completedFuture(null);
             }
-            if (rejectStrategy == AsyncRejectStrategy.CALLER_RUNS) {
+            if (rejectStrategy == XAsyncRejectStrategy.CALLER_RUNS) {
                 log.warn("Run async task in caller thread because executor is exhausted. operation: {}", operation, e);
                 try {
                     runnable.run();
@@ -129,16 +129,16 @@ public class LocalAsyncScheduler implements AsyncScheduler, AutoCloseable {
 
     private void handleRejectedExecution(
             String operation,
-            AsyncRejectStrategy rejectStrategy,
+            XAsyncRejectStrategy rejectStrategy,
             Runnable runnable,
             CompletableFuture<Void> future,
             RejectedExecutionException e) {
-        if (rejectStrategy == AsyncRejectStrategy.DISCARD) {
+        if (rejectStrategy == XAsyncRejectStrategy.DISCARD) {
             log.debug("Async task submit rejected and discarded. operation: {}", operation, e);
             future.complete(null);
             return;
         }
-        if (rejectStrategy == AsyncRejectStrategy.CALLER_RUNS) {
+        if (rejectStrategy == XAsyncRejectStrategy.CALLER_RUNS) {
             log.warn("Run async task in caller thread because executor is exhausted. operation: {}", operation, e);
             try {
                 runnable.run();

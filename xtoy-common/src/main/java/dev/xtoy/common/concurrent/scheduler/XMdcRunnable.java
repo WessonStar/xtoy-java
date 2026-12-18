@@ -7,11 +7,11 @@ import java.util.Map;
 /**
  * Runnable 的包装器，自动捕获并传递 MDC 上下文
  */
-public class MdcRunnable implements Runnable {
+public class XMdcRunnable implements Runnable {
     private final Runnable runnable;
     private final Map<String, String> contextMap;
 
-    public MdcRunnable(Runnable runnable) {
+    public XMdcRunnable(Runnable runnable) {
         this.runnable = runnable;
         this.contextMap = MDC.getCopyOfContextMap();
     }
@@ -29,6 +29,6 @@ public class MdcRunnable implements Runnable {
     }
 
     public static Runnable wrap(Runnable runnable) {
-        return new MdcRunnable(runnable);
+        return new XMdcRunnable(runnable);
     }
 }

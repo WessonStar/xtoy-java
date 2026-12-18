@@ -1,6 +1,6 @@
 package dev.xtoy.common.os;
 
-public enum OperatingSystem {
+public enum XOperatingSystem {
     WINDOWS,
     LINUX,
     MACOS,

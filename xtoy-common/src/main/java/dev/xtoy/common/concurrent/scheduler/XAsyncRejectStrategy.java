@@ -3,7 +3,7 @@ package dev.xtoy.common.concurrent.scheduler;
 /**
  * 异步任务提交被拒绝时的处理策略。
  */
-public enum AsyncRejectStrategy {
+public enum XAsyncRejectStrategy {
     /**
      * 直接丢弃任务，不阻塞当前线程。
      */

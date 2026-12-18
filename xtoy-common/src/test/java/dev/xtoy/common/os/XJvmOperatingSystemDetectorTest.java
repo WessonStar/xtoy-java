@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class JvmOperatingSystemDetectorTest {
+class XJvmOperatingSystemDetectorTest {
     @ParameterizedTest
     @CsvSource({
             "Windows 11, WINDOWS",
@@ -17,8 +17,8 @@ class JvmOperatingSystemDetectorTest {
             "FreeBSD, OTHER",
             "'  WINDOWS 11  ', WINDOWS"
     })
-    void classifiesNameAndPreservesSource(String rawName, OperatingSystem expected) {
-        OperatingSystemInfo result = JvmOperatingSystemDetector.fromName(rawName).orElseThrow();
+    void classifiesNameAndPreservesSource(String rawName, XOperatingSystem expected) {
+        XOperatingSystemInfo result = XJvmOperatingSystemDetector.fromName(rawName).orElseThrow();
 
         assertEquals(expected, result.operatingSystem());
         assertEquals(rawName, result.rawName());
@@ -28,6 +28,6 @@ class JvmOperatingSystemDetectorTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "  \t"})
     void returnsEmptyWhenNameIsBlank(String rawName) {
-        assertTrue(JvmOperatingSystemDetector.fromName(rawName).isEmpty());
+        assertTrue(XJvmOperatingSystemDetector.fromName(rawName).isEmpty());
     }
 }

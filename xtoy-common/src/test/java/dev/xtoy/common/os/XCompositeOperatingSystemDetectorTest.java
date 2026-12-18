@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-class CompositeOperatingSystemDetectorTest {
+class XCompositeOperatingSystemDetectorTest {
     @Test
     void returnsFirstRecognizedResultAndSkipsLaterDetectors() {
-        OperatingSystemInfo unknown = OperatingSystemInfo.of(OperatingSystem.OTHER, "Unknown", "first");
-        OperatingSystemInfo linux = OperatingSystemInfo.of(OperatingSystem.LINUX, "Linux", "third");
-        OperatingSystemDetector detector = new CompositeOperatingSystemDetector(List.of(
+        XOperatingSystemInfo unknown = XOperatingSystemInfo.of(XOperatingSystem.OTHER, "Unknown", "first");
+        XOperatingSystemInfo linux = XOperatingSystemInfo.of(XOperatingSystem.LINUX, "Linux", "third");
+        XOperatingSystemDetector detector = new XCompositeOperatingSystemDetector(List.of(
                 () -> Optional.of(unknown),
                 Optional::empty,
                 () -> Optional.of(linux),
@@ -27,9 +27,9 @@ class CompositeOperatingSystemDetectorTest {
 
     @Test
     void returnsFirstUnknownResultWhenNoSourceRecognizesTheSystem() {
-        OperatingSystemInfo first = OperatingSystemInfo.of(OperatingSystem.OTHER, "FreeBSD", "first");
-        OperatingSystemInfo second = OperatingSystemInfo.of(OperatingSystem.OTHER, "OpenBSD", "second");
-        OperatingSystemDetector detector = new CompositeOperatingSystemDetector(List.of(
+        XOperatingSystemInfo first = XOperatingSystemInfo.of(XOperatingSystem.OTHER, "FreeBSD", "first");
+        XOperatingSystemInfo second = XOperatingSystemInfo.of(XOperatingSystem.OTHER, "OpenBSD", "second");
+        XOperatingSystemDetector detector = new XCompositeOperatingSystemDetector(List.of(
                 Optional::empty, () -> Optional.of(first), () -> Optional.of(second)
         ));
 
@@ -38,7 +38,7 @@ class CompositeOperatingSystemDetectorTest {
 
     @Test
     void returnsEmptyWhenAllSourcesHaveNoResult() {
-        OperatingSystemDetector detector = new CompositeOperatingSystemDetector(List.of(Optional::empty, Optional::empty));
+        XOperatingSystemDetector detector = new XCompositeOperatingSystemDetector(List.of(Optional::empty, Optional::empty));
 
         assertTrue(detector.detect().isEmpty());
     }
@@ -46,7 +46,7 @@ class CompositeOperatingSystemDetectorTest {
     @Test
     void propagatesDetectorFailure() {
         IllegalStateException failure = new IllegalStateException("Detection failed");
-        OperatingSystemDetector detector = new CompositeOperatingSystemDetector(List.of(Optional::empty, () -> {
+        XOperatingSystemDetector detector = new XCompositeOperatingSystemDetector(List.of(Optional::empty, () -> {
             throw failure;
         }));
 

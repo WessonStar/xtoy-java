@@ -5,10 +5,10 @@ import java.util.Optional;
 /**
  * 探测本机的操作系统。
  */
-public interface OperatingSystemDetector {
+public interface XOperatingSystemDetector {
     /**
      * 来源没有提供信息时返回空结果。来源报告了名称但类型未识别时，返回包含
-     * {@link OperatingSystem#OTHER} 的结果。
+     * {@link XOperatingSystem#OTHER} 的结果。
      */
-    Optional<OperatingSystemInfo> detect();
+    Optional<XOperatingSystemInfo> detect();
 }

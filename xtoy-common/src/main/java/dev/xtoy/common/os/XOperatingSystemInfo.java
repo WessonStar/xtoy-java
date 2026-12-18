@@ -5,22 +5,22 @@ import java.util.Objects;
 /**
  * 某个探测来源报告的操作系统信息。
  */
-public final class OperatingSystemInfo {
-    private final OperatingSystem operatingSystem;
+public final class XOperatingSystemInfo {
+    private final XOperatingSystem operatingSystem;
     private final String rawName;
     private final String source;
 
-    private OperatingSystemInfo(OperatingSystem operatingSystem, String rawName, String source) {
+    private XOperatingSystemInfo(XOperatingSystem operatingSystem, String rawName, String source) {
         this.operatingSystem = Objects.requireNonNull(operatingSystem, "operatingSystem");
         this.rawName = Objects.requireNonNull(rawName, "rawName");
         this.source = Objects.requireNonNull(source, "source");
     }
 
-    public static OperatingSystemInfo of(OperatingSystem operatingSystem, String rawName, String source) {
-        return new OperatingSystemInfo(operatingSystem, rawName, source);
+    public static XOperatingSystemInfo of(XOperatingSystem operatingSystem, String rawName, String source) {
+        return new XOperatingSystemInfo(operatingSystem, rawName, source);
     }
 
-    public OperatingSystem operatingSystem() {
+    public XOperatingSystem operatingSystem() {
         return operatingSystem;
     }
 

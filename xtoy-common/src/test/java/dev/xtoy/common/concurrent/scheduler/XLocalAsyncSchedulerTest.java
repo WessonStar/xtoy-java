@@ -12,8 +12,8 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static dev.xtoy.common.concurrent.scheduler.AsyncRejectStrategy.CALLER_RUNS;
-import static dev.xtoy.common.concurrent.scheduler.AsyncRejectStrategy.DISCARD;
+import static dev.xtoy.common.concurrent.scheduler.XAsyncRejectStrategy.CALLER_RUNS;
+import static dev.xtoy.common.concurrent.scheduler.XAsyncRejectStrategy.DISCARD;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,12 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class LocalAsyncSchedulerTest {
+class XLocalAsyncSchedulerTest {
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
             runnable -> new Thread(runnable, "test-worker"));
     private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(
             runnable -> new Thread(runnable, "test-timer"));
-    private final LocalAsyncScheduler scheduler = new LocalAsyncScheduler(worker, timer);
+    private final XLocalAsyncScheduler scheduler = new XLocalAsyncScheduler(worker, timer);
 
     @AfterEach
     void tearDown() {
