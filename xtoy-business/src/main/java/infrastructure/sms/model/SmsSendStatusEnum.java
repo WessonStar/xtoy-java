@@ -1,21 +1,21 @@
-package demo.infrastructure.location.model;
+package infrastructure.sms.model;
 
 import dev.xtoy.common.enums.XIdMember;
 import lombok.Getter;
 
 /**
- * 地理坐标使用的坐标系。
+ * 短信发送状态
  */
-public enum CoordinateSystemEnum implements XIdMember {
-    WGS84(1, "WGS-84"),
-    GCJ02(2, "GCJ-02"),
-    BD09(3, "BD-09");
+public enum SmsSendStatusEnum implements XIdMember {
+    PENDING_RECEIPT(1, "等待回执"),
+    FAILED(2, "发送失败"),
+    DELIVERED(3, "发送成功");
 
     private final int id;
     @Getter
     private final String label;
 
-    CoordinateSystemEnum(int id, String label) {
+    SmsSendStatusEnum(int id, String label) {
         this.id = id;
         this.label = label;
     }

@@ -1,4 +1,4 @@
-package demo.infrastructure.auth.model;
+package infrastructure.auth.model;
 
 import lombok.Getter;
 

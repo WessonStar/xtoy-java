@@ -1,13 +1,13 @@
-package demo.infrastructure.location.exception;
+package infrastructure.auth.exception;
 
-import demo.infrastructure.base.exception.ProviderException;
+import infrastructure.base.exception.ProviderException;
 
 import java.io.Serial;
 
 /**
- * 调用 IP 定位供应商失败。
+ * 调用一键登录供应商失败。
  */
-public class IpLocationProviderException extends ProviderException {
+public class OneClickLoginProviderException extends ProviderException {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -16,7 +16,8 @@ public class IpLocationProviderException extends ProviderException {
      * @param message 故障描述
      * @param cause 原始异常，没有原始异常时传 {@code null}
      */
-    public IpLocationProviderException(String providerErrorCode, String message, Throwable cause) {
+    public OneClickLoginProviderException(String providerErrorCode, String message, Throwable cause) {
         super(providerErrorCode, message, cause);
     }
+
 }

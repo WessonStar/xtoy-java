@@ -1,4 +1,4 @@
-package demo.infrastructure.email;
+package infrastructure.email;
 
 /**
  * 邮件网关

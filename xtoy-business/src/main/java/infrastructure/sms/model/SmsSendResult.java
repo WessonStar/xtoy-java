@@ -1,4 +1,4 @@
-package demo.infrastructure.sms.model;
+package infrastructure.sms.model;
 
 import lombok.Data;
 

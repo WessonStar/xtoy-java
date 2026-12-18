@@ -1,4 +1,4 @@
-package demo.infrastructure.location.model;
+package infrastructure.location.model;
 
 import java.util.Objects;
 

@@ -1,8 +1,8 @@
-package demo.infrastructure.auth;
+package infrastructure.auth;
 
-import demo.infrastructure.auth.exception.OneClickLoginProviderException;
-import demo.infrastructure.auth.model.PhoneNumberExchangeResult;
-import demo.infrastructure.base.IdentifiedGateway;
+import infrastructure.auth.exception.OneClickLoginProviderException;
+import infrastructure.auth.model.PhoneNumberExchangeResult;
+import infrastructure.base.IdentifiedGateway;
 
 /**
  * 一键登录网关

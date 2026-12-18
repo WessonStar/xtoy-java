@@ -1,4 +1,4 @@
-package demo.infrastructure.base.exception;
+package infrastructure.base.exception;
 
 import lombok.Getter;
 

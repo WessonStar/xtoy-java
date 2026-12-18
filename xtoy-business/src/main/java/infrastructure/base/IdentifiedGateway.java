@@ -1,4 +1,4 @@
-package demo.infrastructure.base;
+package infrastructure.base;
 
 /**
  * 可通过标识选择实现的网关。

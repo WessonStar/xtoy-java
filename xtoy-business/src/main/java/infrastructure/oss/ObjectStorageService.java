@@ -1,4 +1,4 @@
-package demo.infrastructure.oss;
+package infrastructure.oss;
 
 /**
  * 对象存储服务

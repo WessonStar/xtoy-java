@@ -1,4 +1,4 @@
-package demo.infrastructure.location.model;
+package infrastructure.location.model;
 
 import lombok.Builder;
 import lombok.Data;

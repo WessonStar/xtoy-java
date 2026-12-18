@@ -1,10 +1,10 @@
-package demo.infrastructure.sms;
+package infrastructure.sms;
 
-import demo.infrastructure.base.IdentifiedGateway;
-import demo.infrastructure.sms.model.SmsSendRecord;
-import demo.infrastructure.sms.model.SmsSendRecordQuery;
-import demo.infrastructure.sms.model.SmsSendResult;
-import demo.infrastructure.sms.model.TemplateSmsSendCmd;
+import infrastructure.base.IdentifiedGateway;
+import infrastructure.sms.model.SmsSendRecord;
+import infrastructure.sms.model.SmsSendRecordQuery;
+import infrastructure.sms.model.SmsSendResult;
+import infrastructure.sms.model.TemplateSmsSendCmd;
 
 import java.util.List;
 

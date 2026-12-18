@@ -1,8 +1,8 @@
-package demo.infrastructure.location;
+package infrastructure.location;
 
-import demo.infrastructure.base.IdentifiedGateway;
-import demo.infrastructure.location.exception.IpLocationProviderException;
-import demo.infrastructure.location.model.IpLocation;
+import infrastructure.base.IdentifiedGateway;
+import infrastructure.location.exception.IpLocationProviderException;
+import infrastructure.location.model.IpLocation;
 
 import java.net.InetAddress;
 import java.util.Optional;
