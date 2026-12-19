@@ -1,5 +1,6 @@
 package dev.xtoy.business.infrastructure.oss.model;
 
+import com.google.common.net.MediaType;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -46,7 +47,7 @@ public final class PutObjectRequest {
         this.key = key;
         this.body = Objects.requireNonNull(body, "body");
         this.contentLength = contentLength;
-        this.contentType = contentType == null ? "application/octet-stream" : contentType;
+        this.contentType = contentType == null ? MediaType.OCTET_STREAM.toString() : contentType;
         this.metadata = Map.copyOf(metadata);
     }
 }
