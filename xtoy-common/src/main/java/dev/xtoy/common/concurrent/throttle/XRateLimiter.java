@@ -1,4 +1,4 @@
-package dev.xtoy.common.concurrent.ratelimit;
+package dev.xtoy.common.concurrent.throttle;
 
 /**
  * 按键限流。限流规则由实例配置，每次调用使用指定键的配额。

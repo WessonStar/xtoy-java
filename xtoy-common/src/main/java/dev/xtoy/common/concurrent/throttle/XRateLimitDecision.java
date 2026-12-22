@@ -1,4 +1,4 @@
-package dev.xtoy.common.concurrent.ratelimit;
+package dev.xtoy.common.concurrent.throttle;
 
 import java.time.Duration;
 import java.util.Objects;

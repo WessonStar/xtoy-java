@@ -1,4 +1,4 @@
-package dev.xtoy.common.concurrent.ratelimit;
+package dev.xtoy.common.concurrent.throttle;
 
 /**
  * 跨实例共享配额的限流器。同一限流命名空间内，使用同一键的实例共享配额，
