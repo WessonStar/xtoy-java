@@ -34,3 +34,24 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### AI Coding Tools ###
+.claude/
+.cursor/
+.windsurf/
+.continue/
+.cline/
+.roo/
+.codex/
+.gemini/
+.copilot/
+.aider*
+.trae/
+.qoder/
+.kiro/
+.augment/
+.amazonq/
+.opencode/
+.factory/
+.zed/
+.workbuddy/
