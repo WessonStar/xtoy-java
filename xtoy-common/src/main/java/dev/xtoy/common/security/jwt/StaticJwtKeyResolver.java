@@ -1,0 +1,87 @@
+package dev.xtoy.common.security.jwt;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * 基于内存的静态密钥解析器：维护一把默认密钥和若干按 {@code kid} 索引的密钥。
+ * <p>
+ * 令牌头部带 {@code kid} 时只匹配注册过的同 kid 密钥，不做回退；不带 {@code kid} 时使用默认密钥。
+ */
+public final class StaticJwtKeyResolver implements JwtKeyResolver {
+
+    private final JwtKey defaultKey;
+    private final Map<String, JwtKey> keyed;
+
+    private StaticJwtKeyResolver(Builder builder) {
+        this.defaultKey = builder.defaultKey;
+        this.keyed = Map.copyOf(builder.keyed);
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /**
+     * 仅配置一把默认密钥。
+     */
+    public static StaticJwtKeyResolver of(JwtKey key) {
+        return builder().defaultKey(key).build();
+    }
+
+    @Override
+    public JwtKey signingKey(JwtAlgorithm algorithm, String keyId) {
+        JwtKey key = keyId == null ? defaultKey : keyed.get(keyId);
+        return key != null && key.algorithm() == algorithm ? key : null;
+    }
+
+    @Override
+    public List<JwtKey> verificationKeys(JwtAlgorithm algorithm, String keyId) {
+        if (keyId != null) {
+            JwtKey key = keyed.get(keyId);
+            return key != null && key.algorithm() == algorithm ? List.of(key) : List.of();
+        }
+        if (defaultKey != null) {
+            return defaultKey.algorithm() == algorithm ? List.of(defaultKey) : List.of();
+        }
+        return keyed.values().stream().filter(key -> key.algorithm() == algorithm).toList();
+    }
+
+    public static final class Builder {
+
+        private JwtKey defaultKey;
+        private final Map<String, JwtKey> keyed = new LinkedHashMap<>();
+
+        private Builder() {
+        }
+
+        /**
+         * @param key 默认密钥，令牌不带 {@code kid} 时使用
+         */
+        public Builder defaultKey(JwtKey key) {
+            this.defaultKey = Objects.requireNonNull(key, "key");
+            return this;
+        }
+
+        /**
+         * @param key 带 {@code kid} 的密钥，{@code keyId} 不能为空
+         */
+        public Builder key(JwtKey key) {
+            Objects.requireNonNull(key, "key");
+            if (key.keyId() == null) {
+                throw new IllegalArgumentException("keyId is required for keyed key");
+            }
+            this.keyed.put(key.keyId(), key);
+            return this;
+        }
+
+        public StaticJwtKeyResolver build() {
+            if (defaultKey == null && keyed.isEmpty()) {
+                throw new IllegalStateException("at least one key is required");
+            }
+            return new StaticJwtKeyResolver(this);
+        }
+    }
+}
