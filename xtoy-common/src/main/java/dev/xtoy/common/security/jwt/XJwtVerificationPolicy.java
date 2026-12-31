@@ -12,11 +12,11 @@ import lombok.Builder;
  * @param allowedAlgorithms 允许的算法白名单，必填且非空；校验时不会采信令牌头部自行声明的算法
  * @param clockSkew 时间校验的容忍偏移，默认 60 秒
  */
-public record JwtVerificationPolicy(String expectedIssuer, String expectedAudience,
-                                    Set<JwtAlgorithm> allowedAlgorithms, Duration clockSkew) {
+public record XJwtVerificationPolicy(String expectedIssuer, String expectedAudience,
+                                    Set<XJwtAlgorithm> allowedAlgorithms, Duration clockSkew) {
 
     @Builder
-    public JwtVerificationPolicy {
+    public XJwtVerificationPolicy {
         allowedAlgorithms = allowedAlgorithms == null ? Set.of() : Set.copyOf(allowedAlgorithms);
         if (allowedAlgorithms.isEmpty()) {
             throw new IllegalArgumentException("allowedAlgorithms must not be empty");

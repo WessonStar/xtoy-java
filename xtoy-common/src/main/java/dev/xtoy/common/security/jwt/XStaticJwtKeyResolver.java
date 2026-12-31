@@ -10,12 +10,12 @@ import java.util.Objects;
  * <p>
  * 令牌头部带 {@code kid} 时只匹配注册过的同 kid 密钥，不做回退；不带 {@code kid} 时使用默认密钥。
  */
-public final class StaticJwtKeyResolver implements JwtKeyResolver {
+public final class XStaticJwtKeyResolver implements XJwtKeyResolver {
 
-    private final JwtKey defaultKey;
-    private final Map<String, JwtKey> keyed;
+    private final XJwtKey defaultKey;
+    private final Map<String, XJwtKey> keyed;
 
-    private StaticJwtKeyResolver(Builder builder) {
+    private XStaticJwtKeyResolver(Builder builder) {
         this.defaultKey = builder.defaultKey;
         this.keyed = Map.copyOf(builder.keyed);
     }
@@ -27,20 +27,20 @@ public final class StaticJwtKeyResolver implements JwtKeyResolver {
     /**
      * 仅配置一把默认密钥。
      */
-    public static StaticJwtKeyResolver of(JwtKey key) {
+    public static XStaticJwtKeyResolver of(XJwtKey key) {
         return builder().defaultKey(key).build();
     }
 
     @Override
-    public JwtKey signingKey(JwtAlgorithm algorithm, String keyId) {
-        JwtKey key = keyId == null ? defaultKey : keyed.get(keyId);
+    public XJwtKey signingKey(XJwtAlgorithm algorithm, String keyId) {
+        XJwtKey key = keyId == null ? defaultKey : keyed.get(keyId);
         return key != null && key.algorithm() == algorithm ? key : null;
     }
 
     @Override
-    public List<JwtKey> verificationKeys(JwtAlgorithm algorithm, String keyId) {
+    public List<XJwtKey> verificationKeys(XJwtAlgorithm algorithm, String keyId) {
         if (keyId != null) {
-            JwtKey key = keyed.get(keyId);
+            XJwtKey key = keyed.get(keyId);
             return key != null && key.algorithm() == algorithm ? List.of(key) : List.of();
         }
         if (defaultKey != null) {
@@ -51,8 +51,8 @@ public final class StaticJwtKeyResolver implements JwtKeyResolver {
 
     public static final class Builder {
 
-        private JwtKey defaultKey;
-        private final Map<String, JwtKey> keyed = new LinkedHashMap<>();
+        private XJwtKey defaultKey;
+        private final Map<String, XJwtKey> keyed = new LinkedHashMap<>();
 
         private Builder() {
         }
@@ -60,7 +60,7 @@ public final class StaticJwtKeyResolver implements JwtKeyResolver {
         /**
          * @param key 默认密钥，令牌不带 {@code kid} 时使用
          */
-        public Builder defaultKey(JwtKey key) {
+        public Builder defaultKey(XJwtKey key) {
             this.defaultKey = Objects.requireNonNull(key, "key");
             return this;
         }
@@ -68,7 +68,7 @@ public final class StaticJwtKeyResolver implements JwtKeyResolver {
         /**
          * @param key 带 {@code kid} 的密钥，{@code keyId} 不能为空
          */
-        public Builder key(JwtKey key) {
+        public Builder key(XJwtKey key) {
             Objects.requireNonNull(key, "key");
             if (key.keyId() == null) {
                 throw new IllegalArgumentException("keyId is required for keyed key");
@@ -77,11 +77,11 @@ public final class StaticJwtKeyResolver implements JwtKeyResolver {
             return this;
         }
 
-        public StaticJwtKeyResolver build() {
+        public XStaticJwtKeyResolver build() {
             if (defaultKey == null && keyed.isEmpty()) {
                 throw new IllegalStateException("at least one key is required");
             }
-            return new StaticJwtKeyResolver(this);
+            return new XStaticJwtKeyResolver(this);
         }
     }
 }

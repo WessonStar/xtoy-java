@@ -3,7 +3,7 @@ package dev.xtoy.common.security.jwt;
 /**
  * 令牌校验失败。{@link #reason()} 用于区分过期（可刷新）与非法（需重新登录）等场景。
  */
-public class JwtVerificationException extends JwtException {
+public class XJwtVerificationException extends XJwtException {
 
     /**
      * 校验失败原因。
@@ -31,12 +31,12 @@ public class JwtVerificationException extends JwtException {
 
     private final Reason reason;
 
-    public JwtVerificationException(Reason reason, String message) {
+    public XJwtVerificationException(Reason reason, String message) {
         super(message);
         this.reason = reason;
     }
 
-    public JwtVerificationException(Reason reason, String message, Throwable cause) {
+    public XJwtVerificationException(Reason reason, String message, Throwable cause) {
         super(message, cause);
         this.reason = reason;
     }

@@ -24,7 +24,7 @@ import lombok.Builder;
  * @param jwtId 令牌唯一标识（{@code jti}），可为 {@code null}
  * @param custom 自定义声明，键不得与注册声明重名；校验还原时整数为 {@link Long}、嵌套对象为 {@link Map}
  */
-public record JwtClaims(String issuer, String subject, List<String> audience,
+public record XJwtClaims(String issuer, String subject, List<String> audience,
                         Instant issuedAt, Instant expiresAt, Instant notBefore,
                         String jwtId, Map<String, Object> custom) {
 
@@ -32,7 +32,7 @@ public record JwtClaims(String issuer, String subject, List<String> audience,
             Set.of("iss", "sub", "aud", "exp", "nbf", "iat", "jti");
 
     @Builder
-    public JwtClaims {
+    public XJwtClaims {
         Objects.requireNonNull(subject, "subject");
         Objects.requireNonNull(expiresAt, "expiresAt");
         audience = audience == null ? List.of() : List.copyOf(audience);

@@ -14,14 +14,14 @@ import java.util.Set;
 /**
  * 基于 JDK {@link Signature} 的 EdDSA 校验器。
  */
-final class JdkEdDsaVerifier implements JWSVerifier {
+final class XJdkEdDsaVerifier implements JWSVerifier {
 
     private static final String JCA_ALGORITHM = "EdDSA";
 
     private final PublicKey publicKey;
     private final JCAContext jcaContext = new JCAContext();
 
-    JdkEdDsaVerifier(PublicKey publicKey) {
+    XJdkEdDsaVerifier(PublicKey publicKey) {
         this.publicKey = publicKey;
     }
 

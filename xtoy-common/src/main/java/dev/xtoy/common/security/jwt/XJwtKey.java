@@ -10,9 +10,9 @@ import java.util.Objects;
  * @param algorithm 该密钥适用的签名算法
  * @param material 密钥材料：HMAC 为 {@link javax.crypto.SecretKey}，签发为非对称私钥，校验为公钥
  */
-public record JwtKey(String keyId, JwtAlgorithm algorithm, Key material) {
+public record XJwtKey(String keyId, XJwtAlgorithm algorithm, Key material) {
 
-    public JwtKey {
+    public XJwtKey {
         Objects.requireNonNull(algorithm, "algorithm");
         Objects.requireNonNull(material, "material");
     }

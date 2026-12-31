@@ -3,7 +3,7 @@ package dev.xtoy.common.security.jwt;
 /**
  * 支持的 JWS 签名算法。名称与 RFC 7518 注册的 {@code alg} 值一致。
  */
-public enum JwtAlgorithm {
+public enum XJwtAlgorithm {
     HS256(true), HS384(true), HS512(true),
     RS256(false), RS384(false), RS512(false),
     PS256(false), PS384(false), PS512(false),
@@ -12,7 +12,7 @@ public enum JwtAlgorithm {
 
     private final boolean hmac;
 
-    JwtAlgorithm(boolean hmac) {
+    XJwtAlgorithm(boolean hmac) {
         this.hmac = hmac;
     }
 

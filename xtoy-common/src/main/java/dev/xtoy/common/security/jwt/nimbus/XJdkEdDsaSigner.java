@@ -14,14 +14,14 @@ import java.util.Set;
 /**
  * 基于 JDK {@link Signature} 的 EdDSA 签发器。Nimbus 自带的 Ed25519 签发器只接受 JWK，这里直接使用 JDK 原生密钥。
  */
-final class JdkEdDsaSigner implements JWSSigner {
+final class XJdkEdDsaSigner implements JWSSigner {
 
     private static final String JCA_ALGORITHM = "EdDSA";
 
     private final PrivateKey privateKey;
     private final JCAContext jcaContext = new JCAContext();
 
-    JdkEdDsaSigner(PrivateKey privateKey) {
+    XJdkEdDsaSigner(PrivateKey privateKey) {
         this.privateKey = privateKey;
     }
 
