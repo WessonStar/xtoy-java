@@ -1,4 +1,4 @@
-package dev.xtoy.common.crypto;
+package dev.xtoy.common.security.crypto;
 
 import dev.xtoy.common.security.crypto.XUrlBase64Processor;
 import org.junit.jupiter.api.Test;
